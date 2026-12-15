@@ -49,12 +49,17 @@
 @font-face { font-family: 'Inter'; font-style: italic; font-weight: 400 700; font-display: swap; src: url(fonts/inter-italic-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/inter-normal-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/inter-normal-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* ---------- Design tokens ---------- */
 :root {
   --paper: #ffffff;
   --surface: #ffffff;
+  --hover: #f6f8fb;
   --ink: #111827;
   --ink-soft: #4b5563;
+  --ink-faint: #6b7280;
   --rule: #e5e7eb;
+  --grid: #eef0f3;
   --accent: #1a4f8b;
   --accent-wash: #e8f0f9;
   --alt: #475569;
@@ -64,17 +69,23 @@
   --era-3: #0f766e;
   --era-4: #3949ab;
   --era-5: #b45309;
-  --serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --measure: 70ch;
+  --measure: 68ch;
+  --radius: 8px;
+  --date-col: 6.5rem;   /* date column shared by news, supervision, projects */
+  --lab: 16.5rem;         /* label column shared by the timeline and its notes */
+  --ease: 160ms ease;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #0d1117;
     --surface: #161b22;
+    --hover: #151b23;
     --ink: #e6edf3;
     --ink-soft: #9aa7b4;
+    --ink-faint: #8b96a3;
     --rule: #30363d;
+    --grid: #1f262e;
     --accent: #7fb0ea;
     --accent-wash: #172a45;
     --alt: #94a3b8;
@@ -87,31 +98,46 @@
   }
 }
 
+/* ---------- Base ---------- */
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html { -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.0625rem;
   line-height: 1.65;
   font-optical-sizing: auto;
+  font-feature-settings: "cv11", "ss01";
+  overflow-x: hidden;
 }
 
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+img { max-width: 100%; }
 
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 .skip { position: absolute; left: -9999px; }
-.skip:focus { left: 16px; top: 16px; background: var(--surface); padding: 8px 12px; z-index: 10; }
+.skip:focus { left: 16px; top: 16px; background: var(--surface); padding: 8px 12px; z-index: 20; border-radius: var(--radius); box-shadow: 0 0 0 2px var(--accent); }
 
-/* ---------- Layout: fixed identity column + reading column ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .identity nav a, .profiles a, .email-row button, .menu-btn,
+  .filter button, .search, .pub, .links a, .traj-row, .traj-bar, .era-note, .news a {
+    transition: background-color var(--ease), color var(--ease), border-color var(--ease), height var(--ease), box-shadow var(--ease), opacity var(--ease);
+  }
+}
+
+/* ---------- Layout: sticky identity column + reading column ---------- */
 .page {
   display: grid;
-  grid-template-columns: minmax(260px, 320px) 1fr;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
   max-width: 1240px;
   margin: 0 auto;
 }
@@ -120,241 +146,360 @@ a:hover { text-decoration-thickness: 2px; }
   position: sticky;
   top: 0;
   height: 100vh;
-  padding: 56px 32px 32px 40px;
+  height: 100dvh;
+  padding: 48px 28px 28px 32px;
   border-right: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  font-family: var(--sans);
+  gap: 26px;
   font-size: 0.9375rem;
   overflow-y: auto;
+  scrollbar-width: thin;
 }
 
+.id-head { display: flex; flex-direction: column; gap: 18px; }
 .portrait {
-  width: 140px; height: 140px;
+  width: 128px; height: 128px;
   align-self: center;
   flex-shrink: 0;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--rule);
   object-fit: cover;
   background: var(--accent-wash);
-  color: var(--accent);
-  display: grid; place-items: center;
-  font-family: var(--serif);
-  font-size: 2.6rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--rule);
 }
-
 .identity h1 {
-  font-family: var(--serif);
   font-weight: 700;
-  font-size: 1.75rem;
+  font-size: 1.625rem;
   line-height: 1.15;
   letter-spacing: -0.025em;
-  margin: 0 0 8px;
+  margin: 0 0 10px;
 }
-.role { color: var(--ink-soft); margin: 0; line-height: 1.45; }
+.role { margin: 0; line-height: 1.45; color: var(--ink-soft); }
+.role .position { display: block; color: var(--ink); font-weight: 600; }
+.role .dept { display: block; font-size: 0.875rem; margin-top: 2px; }
+.role .inst { display: block; font-size: 0.875rem; }
+.role .inst a { color: inherit; text-decoration-color: var(--rule); }
+.role .inst a:hover { color: var(--accent); text-decoration-color: currentColor; }
 
-.identity nav ul,
-.profiles { list-style: none; margin: 0; padding: 0; }
-.identity nav li a {
+.menu-btn { display: none; }
+
+.identity nav ul { list-style: none; margin: 0; padding: 0; }
+.identity nav a {
   display: block;
-  padding: 5px 0 5px 14px;
+  padding: 5px 10px 5px 12px;
+  margin-left: -12px;
   color: var(--ink-soft);
   text-decoration: none;
   border-left: 2px solid transparent;
+  border-radius: 0 6px 6px 0;
 }
-.identity nav li a:hover { color: var(--ink); }
-.identity nav li a[aria-current="true"] { color: var(--ink); border-left-color: var(--accent); }
+.identity nav a:hover { color: var(--ink); background: var(--hover); }
+.identity nav a[aria-current="true"] { color: var(--ink); font-weight: 600; border-left-color: var(--accent); }
 
-.profiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.id-links { display: flex; flex-direction: column; gap: 14px; margin-top: auto; }
+.id-links h2 {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-faint); margin: 0 0 6px;
+}
+.profiles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .profiles a {
-  display: inline-block;
-  padding: 4px 10px;
+  display: flex; align-items: center; gap: 7px;
+  padding: 3px 10px 3px 4px;
   border: 1px solid var(--rule);
   border-radius: 999px;
-  color: var(--ink);
+  color: var(--ink-soft);
   text-decoration: none;
   font-size: 0.875rem;
+  white-space: nowrap;
 }
-.profiles a:hover { border-color: var(--accent); color: var(--accent); }
-.contact-line { color: var(--ink-soft); margin: 0; word-break: break-word; }
-
-main { padding: 56px 48px 96px 64px; min-width: 0; }
-
-/* ---------- Hero ---------- */
-.hero { max-width: 44rem; padding-bottom: 48px; }
-.question {
-  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-  line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  margin: 0 0 28px;
-  text-wrap: balance;
+.profiles a:hover { background: var(--accent-wash); color: var(--accent); border-color: var(--accent); }
+.ico {
+  flex: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 0.625rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1;
+  color: var(--ink);
+  background: var(--alt-wash);
+  box-shadow: inset 0 0 0 1px var(--rule);
 }
-.question::before { content: "\201C"; color: var(--accent); margin-left: -0.45em; }
-.question::after { content: "\201D"; color: var(--accent); }
-.hero p { max-width: var(--measure); margin: 0 0 1em; }
+.profiles a:hover .ico { color: var(--accent); background: var(--paper); box-shadow: inset 0 0 0 1px currentColor; }
+
+.email-row { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.email-row svg { flex: none; color: var(--ink-faint); margin-top: 3px; }
+.email-row a { flex: 1; min-width: 0; font-size: 0.875rem; color: var(--ink); overflow-wrap: anywhere; text-decoration-color: var(--rule); }
+.email-row a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.email-row button {
+  flex: none;
+  display: grid; place-items: center;
+  width: 26px; height: 26px; margin-top: -2px;
+  color: var(--ink-faint);
+  background: transparent;
+  border: 1px solid var(--rule); border-radius: 6px;
+  cursor: pointer;
+}
+.email-row button:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-wash); }
+.email-row button.copied { color: var(--era-3); border-color: currentColor; }
+
+main { padding: 56px 56px 96px 64px; min-width: 0; }
 
 /* ---------- Sections ---------- */
-section { padding: 56px 0 8px; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+section, .about { padding: 52px 0 8px; border-top: 1px solid var(--rule); scroll-margin-top: 12px; }
+.about { border-top: 0; padding-top: 0; max-width: 46rem; }
+.about p { max-width: var(--measure); margin: 0 0 1em; }
 h2 {
   font-weight: 700;
   font-size: 1.5rem;
+  line-height: 1.25;
   letter-spacing: -0.02em;
-  margin: 0 0 24px;
+  margin: 0 0 22px;
 }
 h3 { font-weight: 600; font-size: 1.0625rem; margin: 32px 0 12px; }
-.lede { max-width: var(--measure); color: var(--ink-soft); margin: -12px 0 28px; }
+.lede { max-width: var(--measure); color: var(--ink-soft); margin: -10px 0 26px; }
 
-/* ---------- Trajectory band (the signature element) ---------- */
-.trajectory {
-  --years: 19; /* 2008 → 2026 inclusive */
-  position: relative;
+/* ---------- Research trajectory (signature element) ----------
+   One row per period: label column on the left, a 2008–2026 track on the right.
+   Bars never carry text, so nothing can overflow or be clipped. */
+#trajectory { container: traj / inline-size; }
+.traj { margin: 4px 0 8px; }
+.traj-axis, .traj-row {
   display: grid;
-  grid-template-columns: repeat(var(--years), 1fr);
-  row-gap: 10px;
-  margin: 8px 0 12px;
-  padding-top: 28px;
+  grid-template-columns: var(--lab) minmax(0, 1fr);
+  column-gap: 20px;
 }
-.axis {
-  grid-column: 1 / -1;
+.traj-ticks, .traj-track {
   display: grid;
-  grid-template-columns: repeat(var(--years), 1fr);
-  font-family: var(--sans);
-  font-size: 0.75rem;
-  color: var(--ink-soft);
-  position: absolute; top: 0; left: 0; right: 0;
+  grid-template-columns: repeat(19, minmax(0, 1fr)); /* 2008 → 2026 inclusive */
 }
-.axis span { border-left: 1px solid var(--rule); padding-left: 4px; height: 100%; }
-.axis span:nth-child(even) { color: transparent; }
+.traj-ticks { grid-column: 2; font-size: 0.75rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.traj-ticks span { border-left: 1px solid var(--rule); padding: 0 0 4px 4px; white-space: nowrap; overflow: visible; }
+.traj-ticks span:nth-child(even) { color: transparent; }
 
-.era {
-  position: relative;
+.traj-rows { list-style: none; margin: 0; padding: 0; }
+.traj-row { align-items: center; padding: 6px 0; border-radius: var(--radius); }
+.traj-label {
+  display: block;
+  padding: 6px 10px;
+  margin-left: -10px;
   border-radius: 6px;
-  padding: 10px 12px;
-  font-family: var(--sans);
-  font-size: 0.875rem;
+  color: var(--ink);
+  text-decoration: none;
   line-height: 1.3;
-  color: #fff;
+}
+.traj-label b { display: block; font-weight: 600; font-size: 0.9375rem; }
+.traj-label span { display: block; font-size: 0.8125rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.traj-track {
+  position: relative;
+  height: 36px;
+  align-items: center;
+  background-image: linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: calc(100% / 19) 100%;
+}
+.traj-bar {
+  grid-row: 1;
+  grid-column: var(--s) / var(--e);
+  height: 12px;
+  border-radius: 999px;
   background: var(--c);
-  min-height: 52px;
-  display: flex; flex-direction: column; justify-content: center;
 }
-.era b { font-weight: 600; }
-.era small { opacity: 0.88; font-size: 0.8125rem; }
-.era.ongoing { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.era.ongoing::after {
-  content: "";
-  position: absolute; right: -14px; top: 0; bottom: 0; width: 14px;
-  background: linear-gradient(90deg, var(--c), transparent);
+.traj-row.ongoing .traj-bar {
+  border-radius: 999px 0 0 999px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent);
 }
-@media (prefers-color-scheme: dark) { .era { color: #0f171c; } }
-/* Short bar: label sits to the left of the bar, in ink colour */
-.era.label-out { padding: 0; }
-.era.label-out .lbl {
-  position: absolute; right: calc(100% + 12px); top: 50%; transform: translateY(-50%);
-  white-space: nowrap; text-align: right; color: var(--ink);
-  display: flex; flex-direction: column;
-}
-.era.label-out .lbl small { color: var(--ink-soft); opacity: 1; }
+.traj-row:hover .traj-bar, .traj-row.is-active .traj-bar { height: 18px; }
+.traj-row:hover .traj-label, .traj-row.is-active .traj-label { background: var(--hover); }
+.traj-label:hover b, .traj-row.is-active .traj-label b { color: var(--accent); }
+.traj-legend { font-size: 0.8125rem; color: var(--ink-faint); margin: 8px 0 0; }
 
-.era-notes { display: grid; gap: 18px; margin-top: 32px; }
+.era-notes { display: grid; margin-top: 28px; }
 .era-note {
   display: grid;
-  grid-template-columns: 7.5rem 1fr;
-  gap: 16px;
-  max-width: 56rem;
+  grid-template-columns: var(--lab) minmax(0, 1fr);
+  column-gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 24px;
 }
 .era-note .yrs {
-  font-family: var(--sans);
+  display: flex; align-items: baseline; gap: 10px;
   font-size: 0.875rem;
   color: var(--ink-soft);
-  padding-top: 3px;
-  border-left: 3px solid var(--c);
-  padding-left: 10px;
+  font-variant-numeric: tabular-nums;
 }
-.era-note p { margin: 0; }
+.era-note .yrs::before {
+  content: ""; flex: none;
+  width: 18px; height: 8px; border-radius: 999px;
+  background: var(--c);
+  transform: translateY(-1px);
+}
+.era-note p { margin: 0; max-width: var(--measure); }
+.era-note:first-child { border-top: 1px solid var(--rule); }
+.era-note:last-child { border-bottom: 0; }
+.era-note.is-active, .era-note:target { background: var(--hover); }
+
+@container traj (max-width: 640px) {
+  .traj-axis, .traj-row { grid-template-columns: minmax(0, 1fr); }
+  .traj-axis { display: grid; }
+  .traj-ticks { grid-column: 1; }
+  .traj-ticks span:nth-child(even) { color: transparent; }
+  .traj-ticks span:nth-child(4n+3) { color: transparent; }
+  .traj-row { padding: 8px 0 4px; }
+  .traj-label { padding: 2px 0; margin-left: 0; background: none !important; }
+  .traj-track { height: 24px; }
+  .era-note { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+}
 
 /* ---------- News ---------- */
-.news { list-style: none; padding: 0; margin: 0; max-width: 52rem; }
+.news { list-style: none; padding: 0; margin: 0; max-width: 54rem; }
 .news li {
-  display: grid; grid-template-columns: 7.5rem 1fr; gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px dashed var(--rule);
+  display: grid; grid-template-columns: var(--date-col) minmax(0, 1fr); gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--grid);
+  color: var(--ink-soft);
 }
-.news time { font-family: var(--sans); font-size: 0.875rem; color: var(--ink-soft); padding-top: 3px; }
+.news li:last-child { border-bottom: 0; }
+.news time {
+  font-size: 0.875rem; color: var(--ink-faint); padding-top: 2px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.news strong, .news em { color: var(--ink); }
+.news li.key { color: var(--ink); }
+.news li.key time { color: var(--accent); font-weight: 600; }
+.news li.key time::before {
+  content: ""; display: inline-block;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  margin: 0 8px 2px -14px;
+}
 
 /* ---------- Publications ---------- */
 .pub-tools {
-  display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
-  margin-bottom: 20px;
-  font-family: var(--sans);
+  position: sticky; top: 0; z-index: 3;
+  display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
+  margin: 0 0 8px;
+  padding: 12px 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
   font-size: 0.9375rem;
 }
-.filter { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.filter { display: inline-flex; padding: 3px; gap: 2px; background: var(--alt-wash); border-radius: 10px; }
 .filter button {
-  font: inherit; color: var(--ink-soft);
-  background: transparent; border: 0;
-  padding: 7px 14px; cursor: pointer;
+  font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--ink-soft);
+  background: transparent; border: 0; border-radius: 7px;
+  padding: 5px 12px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
 }
-.filter button + button { border-left: 1px solid var(--rule); }
-.filter button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.filter button:hover { color: var(--ink); }
+.filter button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(17,24,39,0.08), 0 0 0 1px var(--rule); }
+.filter .n { font-size: 0.75rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.search-wrap { position: relative; flex: 1 1 220px; max-width: 340px; min-width: 0; }
+.search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-faint); pointer-events: none; }
 .search {
-  font: inherit; color: var(--ink);
+  width: 100%;
+  font: inherit; font-size: 0.9375rem; color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--rule); border-radius: 8px;
-  padding: 7px 12px; min-width: 0; flex: 1 1 220px; max-width: 320px;
+  border: 1px solid var(--rule); border-radius: var(--radius);
+  padding: 7px 12px 7px 34px;
 }
-.count { color: var(--ink-soft); }
+.search:hover { border-color: var(--ink-faint); }
+.search:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.count { color: var(--ink-faint); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+
+.empty {
+  margin: 28px 0; padding: 28px 24px;
+  border: 1px dashed var(--rule); border-radius: var(--radius);
+  text-align: center; color: var(--ink-soft);
+}
+.empty p { margin: 0 0 12px; }
+.empty button {
+  font: inherit; font-size: 0.875rem; font-weight: 600;
+  color: var(--accent); background: var(--accent-wash);
+  border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer;
+}
 
 .year-group h3 {
-  font-family: var(--sans);
-  font-size: 0.9375rem;
-  font-weight: 600;
+  display: flex; align-items: center; gap: 12px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--ink-soft);
-  margin: 28px 0 4px;
+  font-variant-numeric: tabular-nums;
+  margin: 30px 0 4px;
 }
-.pubs { list-style: none; margin: 0; padding: 0; max-width: 54rem; }
+.year-group h3::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.pubs { list-style: none; margin: 0; padding: 0; max-width: 56rem; }
 .pub {
   display: grid;
-  grid-template-columns: 2.75rem 1fr;
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--rule);
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 12px;
+  margin: 0 -12px;
+  border-radius: var(--radius);
+  scroll-margin-top: 84px;
 }
+.pub + .pub { box-shadow: 0 -1px 0 var(--grid); }
+.pub:hover { background: var(--hover); }
+.pub:target { background: var(--accent-wash); box-shadow: none; }
 .pub .tag {
-  font-family: var(--sans);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   text-align: center;
   padding: 3px 0;
-  border-radius: 4px;
+  border-radius: 5px;
   height: fit-content;
-  margin-top: 4px;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
 }
-.pub[data-type="journal"] .tag { background: var(--accent-wash); color: var(--accent); }
-.pub[data-type="conference"] .tag { background: var(--alt-wash); color: var(--alt); }
-.pub[data-type="other"] .tag { background: transparent; color: var(--ink-soft); border: 1px solid var(--rule); }
-.pub .title { font-weight: 600; display: block; line-height: 1.35; }
-.pub .authors, .pub .venue { display: block; font-size: 0.9375rem; color: var(--ink-soft); }
+.pub[data-type="journal"] .tag { background: var(--accent); color: var(--paper); }
+.pub[data-type="conference"] .tag { background: var(--alt-wash); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+.pub[data-type="other"] .tag { background: transparent; color: var(--ink-soft); box-shadow: inset 0 0 0 1px var(--rule); }
+.pub .title { font-weight: 600; display: block; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+.pub .authors, .pub .venue { display: block; font-size: 0.9375rem; color: var(--ink-soft); line-height: 1.55; }
+.pub .authors { margin-top: 3px; }
 .pub .authors strong { color: var(--ink); font-weight: 600; }
-.pub .authors u { text-decoration-color: var(--alt); text-decoration-thickness: 1.5px; }
+.pub .authors u { text-decoration-color: var(--alt); text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
 .pub .venue em { color: var(--ink); }
-.links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-family: var(--sans); font-size: 0.875rem; }
-.badge { font-family: var(--sans); font-size: 0.8125rem; color: var(--ink-soft); margin-left: 4px; white-space: nowrap; }
-/* Rankings: one neutral style; only A* is filled, A and Q1 slightly darker */
-.rank { display: inline-block; font-family: var(--sans); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; padding: 1px 7px; margin-left: 4px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-soft); white-space: nowrap; vertical-align: 1px; }
-.rank-astar { color: var(--paper); background: var(--ink); border-color: var(--ink); }
-.rank-a, .q1 { color: var(--ink); border-color: var(--ink-soft); }
-.pub[hidden], .year-group[hidden] { display: none; }
-.note { font-size: 0.9375rem; color: var(--ink-soft); max-width: var(--measure); margin-top: 20px; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.links a {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.01em;
+  padding: 2px 9px;
+  border: 1px solid var(--rule); border-radius: 6px;
+  color: var(--ink-soft);
+  background: var(--paper);
+  text-decoration: none;
+}
+.links a:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-wash); }
+/* Labels: CORE ranks in an amber scale (A* strongest), Scopus quartiles in green, acceptance rate neutral */
+.rank, .badge {
+  display: inline-block;
+  font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.03em; line-height: 1.5;
+  padding: 1px 8px; margin-left: 4px;
+  border-radius: 999px; border: 1px solid transparent;
+  white-space: nowrap; vertical-align: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.rank-astar { color: #fff;    background: #946010; border-color: #946010; }
+.rank-a     { color: #7c4a03; background: #fdf1d8; border-color: #f2c96d; }
+.rank-b     { color: #6b5a3e; background: #faf6ee; border-color: #e6dcc8; }
+.q1         { color: #146c43; background: #e3f5ea; border-color: #93d3ae; }
+.q2         { color: #3f6b52; background: #eef6f1; border-color: #c4e0cf; }
+.badge      { color: var(--ink-soft); background: var(--alt-wash); border-color: var(--rule); font-weight: 500; }
+@media (prefers-color-scheme: dark) {
+  .rank-astar { color: #1a1205; background: #e0a93b; border-color: #e0a93b; }
+  .rank-a     { color: #f2c96d; background: #2b2110; border-color: #6b5220; }
+  .rank-b     { color: #cbbd9f; background: #231f18; border-color: #4a4232; }
+  .q1         { color: #7fd6a4; background: #12291d; border-color: #2c6446; }
+  .q2         { color: #a9d4bb; background: #16241c; border-color: #35503f; }
+}
+.pub[hidden], .year-group[hidden], .empty[hidden] { display: none; }
+.note { font-size: 0.875rem; color: var(--ink-soft); max-width: var(--measure); margin-top: 24px; }
 
-/* ---------- Students / generic lists ---------- */
-.people { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; max-width: 54rem; }
-.people li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 16px; }
-.people .when { font-family: var(--sans); font-size: 0.875rem; color: var(--ink-soft); padding-top: 3px; }
+/* ---------- Supervision / projects / generic lists ---------- */
+.people { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; max-width: 56rem; }
+.people li { display: grid; grid-template-columns: var(--date-col) minmax(0, 1fr); gap: 16px; }
+.people .when { font-size: 0.875rem; color: var(--ink-faint); padding-top: 2px; font-variant-numeric: tabular-nums; }
 .people .when.done { color: var(--accent); font-weight: 600; }
 .people .who { font-weight: 600; }
 .people .what { display: block; color: var(--ink-soft); font-size: 0.9375rem; }
@@ -368,40 +513,65 @@ h3 { font-weight: 600; font-size: 1.0625rem; margin: 32px 0 12px; }
 footer {
   margin-top: 72px; padding-top: 24px;
   border-top: 1px solid var(--rule);
-  font-family: var(--sans); font-size: 0.875rem; color: var(--ink-soft);
+  font-size: 0.875rem; color: var(--ink-soft);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+}
+footer p { margin: 0; }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1100px) {
+  main { padding: 48px 36px 88px 44px; }
+  :root { --lab: 13.5rem; }
 }
 
-/* ---------- Responsive ---------- */
+/* ---------- Mobile: compact header + collapsible navigation ---------- */
 @media (max-width: 900px) {
-  .page { grid-template-columns: 1fr; }
+  .page { grid-template-columns: minmax(0, 1fr); }
   .identity {
     position: static; height: auto;
     border-right: 0; border-bottom: 1px solid var(--rule);
-    padding: 32px 16px 24px;
-    gap: 18px;
+    padding: 20px 16px 16px;
+    gap: 14px;
   }
-  .identity nav ul { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-  .identity nav li a { padding: 2px 0; border-left: 0; }
-  .identity nav li a[aria-current="true"] { text-decoration: underline; text-decoration-color: var(--accent); }
-  .portrait { width: 104px; height: 104px; font-size: 2rem; }
+  .id-head { flex-direction: row; align-items: center; gap: 14px; }
+  .portrait { width: 68px; height: 68px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--rule); }
+  .id-text { flex: 1; min-width: 0; }
+  .identity h1 { font-size: 1.3125rem; margin-bottom: 4px; }
+  .role .dept { display: none; }
+  .role .position, .role .inst { font-size: 0.875rem; }
+  .menu-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    align-self: flex-start;
+    font: inherit; font-size: 0.875rem; font-weight: 600; color: var(--ink);
+    background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius);
+    padding: 7px 10px; cursor: pointer;
+  }
+  .menu-btn:hover { border-color: var(--ink-faint); }
+  .identity nav { display: none; }
+  .identity.nav-open nav { display: block; }
+  .identity nav ul { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; padding-top: 4px; }
+  .identity nav a { margin-left: 0; padding: 8px 10px; border-left: 0; border-radius: 6px; background: var(--hover); }
+  .identity nav a[aria-current="true"] { box-shadow: inset 2px 0 0 var(--accent); }
+  .id-links { margin-top: 0; gap: 10px; }
+  .id-links h2 { display: none; }
   main { padding: 32px 16px 64px; }
+  section { scroll-margin-top: 8px; }
 }
 @media (max-width: 640px) {
   body { font-size: 1rem; }
-  .trajectory { display: block; padding-top: 0; }
-  .axis { display: none; }
-  .era { margin-bottom: 8px; }
-  .era.ongoing::after { display: none; }
-  .era.label-out { padding: 10px 12px; }
-  .era.label-out .lbl { position: static; transform: none; text-align: left; color: #fff; white-space: normal; }
-  .era.label-out .lbl small { color: inherit; opacity: 0.88; }
-  .era-note, .news li, .people li { grid-template-columns: 1fr; gap: 2px; }
-  .question::before { margin-left: 0; }
+  h2 { font-size: 1.3125rem; }
+  .era-note, .news li, .people li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .news li.key time::before { margin-left: 0; }
+  .pub { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 12px; padding: 14px 8px; margin: 0 -8px; }
+  .search-wrap { max-width: none; flex-basis: 100%; }
+  .filter { width: 100%; }
+  .filter button { flex: 1; justify-content: center; padding: 6px 4px; }
 }
 @media print {
   .identity { position: static; height: auto; border: 0; }
   .page { grid-template-columns: 1fr; }
-  .pub-tools, .skip { display: none; }
+  .pub-tools, .skip, .menu-btn, .email-row button, .empty { display: none !important; }
+  .identity nav { display: none; }
 }
 </style>
 </head>
@@ -411,17 +581,24 @@ footer {
 <div class="page">
 
   <!-- ===================== Identity column ===================== -->
-  <aside class="identity">
-    <img class="portrait" src="img/Okba41.jpg" alt="Portrait of Prof. Okba Tibermacine">
-
-    <div>
-      <h1>Okba Tibermacine</h1>
-      <p class="role">Full Professor of Computer Science<br>
-        Intelligent Systems Engineering Department<br>
-        <a href="https://www.ensia.edu.dz/">National School of Artificial Intelligence (ENSIA)</a>, Algiers</p>
+  <aside class="identity" id="identity">
+    <div class="id-head">
+      <img class="portrait" src="img/Okba41-320.jpg" srcset="img/Okba41-320.jpg 320w, img/Okba41.jpg 1052w" sizes="128px" width="128" height="128" alt="Portrait of Prof. Okba Tibermacine" fetchpriority="high" decoding="async">
+      <div class="id-text">
+        <h1>Okba Tibermacine</h1>
+        <p class="role">
+          <span class="position">Full Professor of Computer Science</span>
+          <span class="dept">Intelligent Systems Engineering Department</span>
+          <span class="inst"><a href="https://www.ensia.edu.dz/">National School of Artificial Intelligence (ENSIA)</a>, Algiers</span>
+        </p>
+      </div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Menu
+      </button>
     </div>
 
-    <nav aria-label="Sections">
+    <nav id="site-nav" aria-label="Sections">
       <ul>
         <li><a href="#about">About</a></li>
         <li><a href="#trajectory">Research</a></li>
@@ -434,60 +611,83 @@ footer {
       </ul>
     </nav>
 
-    <ul class="profiles" aria-label="Profiles">
-      <li><a href="https://scholar.google.com/citations?user=MEUJ9kwAAAAJ&amp;hl=en">Google Scholar</a></li>
-      <li><a href="https://orcid.org/0000-0001-7779-1232">ORCID</a></li>
-      <li><a href="https://dblp.org/search?q=Okba+Tibermacine">DBLP</a></li>
-      <li><a href="https://www.researchgate.net/profile/Okba-Tibermacine-2">ResearchGate</a></li>
-      <li><a href="https://www.linkedin.com/in/okba-tibermacine-1b1a1258/">LinkedIn</a></li>
-    </ul>
-
-    <p class="contact-line"><a href="mailto:okba.tibermacine@ensia.edu.dz">okba.tibermacine@ensia.edu.dz</a></p>
+    <div class="id-links">
+      <div>
+        <h2 id="h-profiles">Profiles</h2>
+        <ul class="profiles" aria-labelledby="h-profiles">
+          <li><a href="https://scholar.google.com/citations?user=MEUJ9kwAAAAJ&amp;hl=en"><span class="ico" aria-hidden="true">GS</span>Google Scholar</a></li>
+          <li><a href="https://orcid.org/0000-0001-7779-1232"><span class="ico" aria-hidden="true">iD</span>ORCID</a></li>
+          <li><a href="https://dblp.org/search?q=Okba+Tibermacine"><span class="ico" aria-hidden="true">db</span>DBLP</a></li>
+          <li><a href="https://www.researchgate.net/profile/Okba-Tibermacine-2"><span class="ico" aria-hidden="true">RG</span>ResearchGate</a></li>
+          <li><a href="https://www.linkedin.com/in/okba-tibermacine-1b1a1258/"><span class="ico" aria-hidden="true">in</span>LinkedIn</a></li>
+        </ul>
+      </div>
+      <div class="email-row">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 4l6 4.5L14 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        <a href="mailto:okba.tibermacine@ensia.edu.dz">okba.tibermacine@<wbr>ensia.edu.dz</a>
+        <button type="button" data-copy="okba.tibermacine@ensia.edu.dz" aria-label="Copy email address" title="Copy email address"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5h-6A1.5 1.5 0 0 0 2 3v6a1.5 1.5 0 0 0 1.5 1.5H4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+      </div>
+    </div>
   </aside>
 
   <!-- ===================== Main column ===================== -->
   <main id="main">
 
-    <header class="hero" id="about">
-      <p class="question">How do we build service-based and AI-enabled software whose behaviour can be trusted?</p>
+    <section class="about" id="about" aria-labelledby="h-about">
+      <h2 id="h-about">About</h2>
       <p>I am a Full Professor at the <a href="https://www.ensia.edu.dz/">National School of Artificial Intelligence (ENSIA)</a> in Algiers. My research sits where software engineering, formal methods and artificial intelligence meet.</p>
       <p>I began by translating UML models into rewriting logic so they could be model-checked with Maude. My doctoral work on self-healing web service orchestrations led to a long line of research on service similarity, reputation and trust, and later to microservice identification for legacy migration, IoT service discovery and secure AI. Today I work on LLM-based software engineering: neuro-symbolic requirements elicitation, QoS-aware brokering of LLM services, and automated program repair.</p>
-      <p>Before ENSIA I spent over a decade at the University of Biskra, where I headed the Computer Science department and lead the Services and Software Engineering (2SE) team at the LRP laboratory, with two years at Jouf University in Saudi Arabia.</p>
-    </header>
+      <p>Before ENSIA I spent over a decade at the University of Biskra, where I headed the Computer Science department and led the Services and Software Engineering (2SE) team at the LRP laboratory, with two years at Jouf University in Saudi Arabia.</p>
+    </section>
 
     <!-- ===================== Trajectory ===================== -->
     <section id="trajectory" aria-labelledby="h-trajectory">
       <h2 id="h-trajectory">Research trajectory</h2>
 
-      <div class="trajectory" role="img" aria-label="Timeline of research themes from 2008 to present">
-        <div class="axis" aria-hidden="true">
-          <span>2008</span><span>09</span><span>2010</span><span>11</span><span>2012</span><span>13</span><span>2014</span><span>15</span><span>2016</span><span>17</span><span>2018</span><span>19</span><span>2020</span><span>21</span><span>2022</span><span>23</span><span>2024</span><span>25</span><span>2026</span>
-        </div>
-        <div class="era" style="--c: var(--era-1); grid-column: 1 / 7;"><b>Formal verification</b><small>UML · Maude</small></div>
-        <div class="era" style="--c: var(--era-2); grid-column: 5 / 13;"><b>Reliable service-oriented systems</b><small>Similarity, healing, reputation</small></div>
-        <div class="era" style="--c: var(--era-3); grid-column: 11 / 17;"><b>Service-oriented IoT</b><small>Discovery, D2D</small></div>
-        <div class="era ongoing" style="--c: var(--era-4); grid-column: 13 / 20;"><b>Microservices &amp; trustworthy AI</b><small>Migration, Saga, robustness</small></div>
-        <div class="era ongoing label-out" style="--c: var(--era-5); grid-column: 18 / 20;"><span class="lbl"><b>LLM-based software engineering</b><small>Neuro-symbolic, LLM services, program repair</small></span></div>
+      <div class="traj">
+        <div class="traj-axis" aria-hidden="true"><div class="traj-ticks"><span>2008</span><span>2009</span><span>2010</span><span>2011</span><span>2012</span><span>2013</span><span>2014</span><span>2015</span><span>2016</span><span>2017</span><span>2018</span><span>2019</span><span>2020</span><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div></div>
+        <ol class="traj-rows" aria-label="Research periods, 2008 to present">
+          <li class="traj-row" data-era="1" style="--c: var(--era-1); --s: 1; --e: 7;">
+            <a class="traj-label" href="#era-1"><b>Formal verification</b><span>2008 – 2013</span></a>
+            <div class="traj-track" aria-hidden="true"><span class="traj-bar"></span></div>
+          </li>
+          <li class="traj-row" data-era="2" style="--c: var(--era-2); --s: 5; --e: 13;">
+            <a class="traj-label" href="#era-2"><b>Reliable service-oriented systems</b><span>2012 – 2019</span></a>
+            <div class="traj-track" aria-hidden="true"><span class="traj-bar"></span></div>
+          </li>
+          <li class="traj-row" data-era="3" style="--c: var(--era-3); --s: 11; --e: 17;">
+            <a class="traj-label" href="#era-3"><b>Service-oriented IoT</b><span>2018 – 2023</span></a>
+            <div class="traj-track" aria-hidden="true"><span class="traj-bar"></span></div>
+          </li>
+          <li class="traj-row ongoing" data-era="4" style="--c: var(--era-4); --s: 13; --e: 20;">
+            <a class="traj-label" href="#era-4"><b>Microservices &amp; trustworthy AI</b><span>2020 – now</span></a>
+            <div class="traj-track" aria-hidden="true"><span class="traj-bar"></span></div>
+          </li>
+          <li class="traj-row ongoing" data-era="5" style="--c: var(--era-5); --s: 18; --e: 20;">
+            <a class="traj-label" href="#era-5"><b>LLM-based software engineering</b><span>2025 – now</span></a>
+            <div class="traj-track" aria-hidden="true"><span class="traj-bar"></span></div>
+          </li>
+        </ol>
       </div>
 
       <div class="era-notes">
-        <div class="era-note" style="--c: var(--era-1)">
+        <div class="era-note" id="era-1" data-era="1" style="--c: var(--era-1)">
           <span class="yrs">2008 – 2013</span>
           <p><strong>Formal verification of software models.</strong> Translating UML state machine and collaboration diagrams into rewriting logic for model checking with Maude.</p>
         </div>
-        <div class="era-note" style="--c: var(--era-2)">
+        <div class="era-note" id="era-2" data-era="2" style="--c: var(--era-2)">
           <span class="yrs">2012 – 2019</span>
           <p><strong>Reliable service-oriented systems.</strong> Interface-based similarity of WSDL services (the WSSim tool), finding substitutes to heal failed WS-BPEL orchestrations, and bootstrapping the reputation of newcomer services. Published in JSS and at IEEE ICWS.</p>
         </div>
-        <div class="era-note" style="--c: var(--era-3)">
+        <div class="era-note" id="era-3" data-era="3" style="--c: var(--era-3)">
           <span class="yrs">2018 – 2023</span>
           <p><strong>Service-oriented IoT.</strong> Service discovery and device-to-device communication for post-disaster scenarios, and IoT network optimisation (AINA, IWCMC, IEEE ICC, JNCA).</p>
         </div>
-        <div class="era-note" style="--c: var(--era-4)">
+        <div class="era-note" id="era-4" data-era="4" style="--c: var(--era-4)">
           <span class="yrs">2020 – now</span>
           <p><strong>Microservices, distributed transactions and trustworthy AI.</strong> Data-centric microservice identification for legacy migration, Maude-based verification of Saga transactions, trust models for service recommendation, medical image steganography and adversarial robustness.</p>
         </div>
-        <div class="era-note" style="--c: var(--era-5)">
+        <div class="era-note" id="era-5" data-era="5" style="--c: var(--era-5)">
           <span class="yrs">2025 – now</span>
           <p><strong>LLM-based and neuro-symbolic software engineering.</strong> Using formal verification counterexamples to guide LLM requirements elicitation, SLA-constrained routing of LLM-as-a-Service, and LLM-based program repair. Four doctoral projects started at ENSIA in 2026 extend this to the security of AI-generated code, the robustness and cognition of autonomous LLM agents, and environmentally-aware architecture migration.</p>
         </div>
@@ -498,13 +698,13 @@ footer {
     <section id="news" aria-labelledby="h-news">
       <h2 id="h-news">News</h2>
       <ul class="news">
-        <li><time datetime="2026-11">Nov 2026</time><span>Our survey: <a href="#j0"><em>A Survey of Catastrophic Overfitting in Fast Adversarial Training</em></a> is accepted for publication in <strong>ACM Computing Surveys</strong> (2025 Impact Factor: 30.4, ranked 1/146 in Computer Science, Theory &amp; Methods).</span></li>
-        <li><time datetime="2026-10">Oct 2026</time><span><a href="#c1">Neuro-symbolic requirements elicitation</a> published at <strong>IEEE/ACM ASE 2026</strong>, Munich (acceptance rate 11%).</span></li>
-        <li><time datetime="2026-07">Jul 2026</time><span><a href="#c2">QoS-aware brokering for LLM-as-a-Service</a> published at <strong>IEEE ICWS 2026</strong>, Sydney (acceptance rate 19%).</span></li>
+        <li class="key"><time datetime="2026-11">Nov 2026</time><span>Our survey: <a href="#j10"><em>A Survey of Catastrophic Overfitting in Fast Adversarial Training</em></a> is accepted for publication in <strong>ACM Computing Surveys</strong> (2025 Impact Factor: 30.4, ranked 1/146 in Computer Science, Theory &amp; Methods).</span></li>
+        <li class="key"><time datetime="2026-10">Oct 2026</time><span><a href="#c16">Neuro-symbolic requirements elicitation</a> published at <strong>IEEE/ACM ASE 2026</strong>, Munich (acceptance rate 11%).</span></li>
+        <li><time datetime="2026-07">Jul 2026</time><span><a href="#c15">QoS-aware brokering for LLM-as-a-Service</a> published at <strong>IEEE ICWS 2026</strong>, Sydney (acceptance rate 19%).</span></li>
         <li><time datetime="2026">2026</time><span>Four new PhD students start at ENSIA on AI-generated code security, LLM agents, and architecture migration.</span></li>
-        <li><time datetime="2026">2026</time><span>Our <a href="#j1">taxonomy of prompting strategies for LLM-based program repair</a> is out in the <em>Journal of Systems and Software</em>.</span></li>
-        <li><time datetime="2026-07">2026</time><span><a href="#j2">Data-centric microservice identification</a> published in <em>Information and Software Technology</em>.</span></li>
-        <li><time datetime="2025-07">Jul 2025</time><span>Promoted to Full Professor at ENSIA.</span></li>
+        <li><time datetime="2026">2026</time><span>Our <a href="#j11">taxonomy of prompting strategies for LLM-based program repair</a> is out in the <em>Journal of Systems and Software</em>.</span></li>
+        <li><time datetime="2026-07">2026</time><span><a href="#j9">Data-centric microservice identification</a> published in <em>Information and Software Technology</em>.</span></li>
+        <li class="key"><time datetime="2025-07">Jul 2025</time><span>Promoted to Full Professor at ENSIA.</span></li>
         <li><time datetime="2025-06">Jun 2025</time><span>Mme. Hadjer Saidi defends her PhD on medical data steganography using deep learning.</span></li>
       </ul>
     </section>
@@ -516,19 +716,27 @@ footer {
 
       <div class="pub-tools">
         <div class="filter" role="group" aria-label="Filter by type">
-          <button type="button" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" data-filter="journal" aria-pressed="false">Journals</button>
-          <button type="button" data-filter="conference" aria-pressed="false">Conferences</button>
-          <button type="button" data-filter="other" aria-pressed="false">Other</button>
+          <button type="button" data-filter="all" aria-pressed="true">All <span class="n"></span></button>
+          <button type="button" data-filter="journal" aria-pressed="false">Journals <span class="n"></span></button>
+          <button type="button" data-filter="conference" aria-pressed="false">Conferences <span class="n"></span></button>
+          <button type="button" data-filter="other" aria-pressed="false">Other <span class="n"></span></button>
         </div>
-        <label class="sr" for="pub-search" style="position:absolute;left:-9999px">Search publications</label>
-        <input id="pub-search" class="search" type="search" placeholder="Search titles, venues, co-authors">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <label class="sr-only" for="pub-search">Search publications</label>
+          <input id="pub-search" class="search" type="search" placeholder="Search title, venue, author" autocomplete="off">
+        </div>
         <span class="count" id="pub-count" aria-live="polite"></span>
+      </div>
+
+      <div class="empty" id="pub-empty" hidden>
+        <p>No publications match <strong id="pub-empty-q"></strong>.</p>
+        <button type="button" id="pub-reset">Clear search and filters</button>
       </div>
 
       <!-- 2027 -->
       <div class="year-group"><h3>2027</h3><ul class="pubs">
-        <li class="pub" data-type="journal" id="j1"><span class="tag">J</span><div>
+        <li class="pub" id="j11" data-type="journal"><span class="tag" title="Journal">J11</span><div>
           <span class="title">Toward effective LLM-based automated program repair: A taxonomy of prompting strategies and key trends, insights, and challenges</span>
           <span class="authors"><u>O. Messarhi</u>, M. L. Kerdoudi, <strong>O. Tibermacine</strong></span>
           <span class="venue"><em>Journal of Systems and Software</em> (Elsevier), vol. 243, art. 113101, 2027. Available online 2026. <span class="rank rank-a" title="CORE journal ranking (CORE2020)">CORE A</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
@@ -538,31 +746,31 @@ footer {
 
       <!-- 2026 -->
       <div class="year-group"><h3>2026</h3><ul class="pubs">
-        <li class="pub" data-type="journal" id="j0"><span class="tag">J</span><div>
+        <li class="pub" id="j10" data-type="journal"><span class="tag" title="Journal">J10</span><div>
           <span class="title">A survey of catastrophic overfitting in fast adversarial training</span>
           <span class="authors"><u>D. Benchaira</u>, <strong>O. Tibermacine</strong>, F. Cherif</span>
           <span class="venue"><em>ACM Computing Surveys</em> (ACM), 2026. Just accepted. <span class="rank rank-astar" title="CORE journal ranking (CORE2020)">CORE A*</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
           <div class="links"><a href="papers/2026/DBetAl_CSUR_2026.bib">BibTeX</a><a href="https://doi.org/10.1145/3874189">DOI</a><a href="https://dl.acm.org/doi/10.1145/3874189">ACM DL</a></div>
         </div></li>
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c17" data-type="conference"><span class="tag" title="Conference">C17</span><div>
           <span class="title">Adversarial machine learning against UAV autonomy and counter-UAS systems: A review</span>
           <span class="authors"><u>D. Benchaira</u>, <strong>O. Tibermacine</strong></span>
           <span class="venue"><em>1st Conference on Cybersecurity and Applications (CCA'2026)</em>, National School of Cybersecurity (ENSCS), Algiers, Algeria, November 2026. National conference.</span>
           <div class="links"><a href="papers/2026/DBetAl_CCA_2026.pdf">PDF</a><a href="papers/2026/DBetAl_CCA_2026_Slides.pdf">Slides</a><a href="https://www.enscs.edu.dz/cca/">Conference</a></div>
         </div></li>
-        <li class="pub" data-type="conference" id="c1"><span class="tag">C</span><div>
+        <li class="pub" id="c16" data-type="conference"><span class="tag" title="Conference">C16</span><div>
           <span class="title">Neuro-symbolic requirements elicitation: Utilizing formal verification counterexamples as contextual prompts</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine</span>
           <span class="venue"><em>41st IEEE/ACM International Conference on Automated Software Engineering (ASE 2026)</em>, Munich, Germany, October 2026. <span class="badge">Acceptance 11%</span> <span class="rank rank-astar" title="CORE conference ranking (ICORE2026)">CORE A*</span></span>
           <div class="links"><a href="papers/2026/OT_CT_ASE_2026.pdf">PDF</a><a href="papers/2026/OT_CT_ASE_2026.bib">BibTeX</a><a href="papers/2026/OT_CT_ASE_2026_Slides.pdf">Slides</a></div>
         </div></li>
-        <li class="pub" data-type="conference" id="c2"><span class="tag">C</span><div>
+        <li class="pub" id="c15" data-type="conference"><span class="tag" title="Conference">C15</span><div>
           <span class="title">QoS-aware brokering for LLM-as-a-Service: SLA-constrained routing with drift detection</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine</span>
           <span class="venue"><em>IEEE International Conference on Web Services (ICWS 2026)</em>, Sydney, Australia, July 2026. IEEE CS. <span class="badge">Acceptance 19%</span> <span class="rank rank-a" title="CORE conference ranking (ICORE2026)">CORE A</span></span>
           <div class="links"><a href="papers/2026/OT_CT_ICWS_2026.pdf">PDF</a><a href="papers/2026/OT_CT_ICWS_2026.bib">BibTeX</a><a href="papers/2026/OT_CT_ICWS_2026_Slides.pdf">Slides</a></div>
         </div></li>
-        <li class="pub" data-type="journal" id="j2"><span class="tag">J</span><div>
+        <li class="pub" id="j9" data-type="journal"><span class="tag" title="Journal">J9</span><div>
           <span class="title">A data-centric method for microservice identification: From data models analysis to source code assignment</span>
           <span class="authors"><u>Y. Romani</u>, <strong>O. Tibermacine</strong>, C. Tibermacine</span>
           <span class="venue"><em>Information and Software Technology</em> (Elsevier), vol. 195, art. 108141, 2026. <span class="rank rank-a" title="CORE journal ranking (CORE2020)">CORE A</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
@@ -572,18 +780,18 @@ footer {
 
       <!-- 2025 -->
       <div class="year-group"><h3>2025</h3><ul class="pubs">
-        <li class="pub" data-type="journal"><span class="tag">J</span><div>
+        <li class="pub" id="j8" data-type="journal"><span class="tag" title="Journal">J8</span><div>
           <span class="title">Evaluation of FGSM variants with GradSwitch-MI-FGSM: A gradient-level channel switching approach</span>
           <span class="authors"><u>D. Benchaira</u>, <strong>O. Tibermacine</strong>, F. Cherif</span>
           <span class="venue"><em>IEEE Access</em>, vol. 13, pp. 214562–214579, 2025. <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
           <div class="links"><a href="https://doi.org/10.1109/ACCESS.2025.3645909">DOI</a></div>
         </div></li>
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c14" data-type="conference"><span class="tag" title="Conference">C14</span><div>
           <span class="title">Particle swarm-enhanced FGSM: Toward more efficient and stealthy adversarial example generation</span>
           <span class="authors"><u>D. Benchaira</u>, <strong>O. Tibermacine</strong>, F. Cherif</span>
           <span class="venue"><em>1st IEEE International Conference on Artificial Intelligence and Cyber Physical Systems (AICPS 2025)</em>, November 2025.</span>
         </div></li>
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c13" data-type="conference"><span class="tag" title="Conference">C13</span><div>
           <span class="title">Privacy-preserving medical image steganography: A clinical quality-aware deep learning framework</span>
           <span class="authors"><u>H. Saidi</u>, <strong>O. Tibermacine</strong>, A. Elhadad</span>
           <span class="venue"><em>7th International Conference on Pattern Analysis and Intelligent Systems (PAIS 2025)</em>, Laghouat, Algeria, IEEE, pp. 1–6, 2025.</span>
@@ -592,7 +800,7 @@ footer {
 
       <!-- 2024 -->
       <div class="year-group"><h3>2024</h3><ul class="pubs">
-        <li class="pub" data-type="journal"><span class="tag">J</span><div>
+        <li class="pub" id="j7" data-type="journal"><span class="tag" title="Journal">J7</span><div>
           <span class="title">High-capacity data hiding for medical images based on the mask-RCNN model</span>
           <span class="authors"><u>H. Saidi</u>, <strong>O. Tibermacine</strong>, A. Elhadad</span>
           <span class="venue"><em>Scientific Reports</em> (Nature Portfolio), vol. 14, no. 1, art. 7166, 2024. <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
@@ -602,19 +810,19 @@ footer {
 
       <!-- 2023 -->
       <div class="year-group"><h3>2023</h3><ul class="pubs">
-        <li class="pub" data-type="journal"><span class="tag">J</span><div>
+        <li class="pub" id="j6" data-type="journal"><span class="tag" title="Journal">J6</span><div>
           <span class="title">Heterogeneous IoT/LTE ProSe virtual infrastructure for disaster situations</span>
           <span class="authors"><u>S. Abdellatif</u>, <strong>O. Tibermacine</strong>, W. Bechkit, A. Bachir</span>
           <span class="venue"><em>Journal of Network and Computer Applications</em> (Elsevier), vol. 213, art. 103602, 2023. <span class="rank rank-a" title="CORE journal ranking (CORE2020)">CORE A</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
           <div class="links"><a href="https://doi.org/10.1016/j.jnca.2023.103602">DOI</a></div>
         </div></li>
-        <li class="pub" data-type="journal"><span class="tag">J</span><div>
+        <li class="pub" id="j5" data-type="journal"><span class="tag" title="Journal">J5</span><div>
           <span class="title">A reputation assessment model for trustful service recommendation</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine, F. Cherif</span>
           <span class="venue"><em>Computer Standards &amp; Interfaces</em> (Elsevier), vol. 84, art. 103701, 2023. <span class="rank rank-b" title="CORE journal ranking (CORE2020)">CORE B</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
           <div class="links"><a href="papers/2023/OTetAl_CSI_2023.pdf">PDF</a><a href="papers/2023/OTetAl_CSI_2023.bib">BibTeX</a><a href="https://doi.org/10.1016/j.csi.2022.103701">DOI</a></div>
         </div></li>
-        <li class="pub" data-type="other"><span class="tag">W</span><div>
+        <li class="pub" id="w1" data-type="other"><span class="tag" title="Workshop">W1</span><div>
           <span class="title">Data hiding in medical images using deep learning and LSB steganography</span>
           <span class="authors"><u>H. Saidi</u>, <strong>O. Tibermacine</strong></span>
           <span class="venue"><em>1st Workshop on Advances in Deep Learning for Image and Immersive Technologies (ADL2IT)</em>, LESIA Laboratory, University of Biskra, 2023.</span>
@@ -623,23 +831,23 @@ footer {
 
       <!-- 2022 -->
       <div class="year-group"><h3>2022</h3><ul class="pubs">
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c12" data-type="conference"><span class="tag" title="Conference">C12</span><div>
           <span class="title">Towards migrating legacy software systems to microservice-based architectures: A data-centric process for microservice identification</span>
           <span class="authors"><u>Y. Romani</u>, <strong>O. Tibermacine</strong>, C. Tibermacine</span>
           <span class="venue"><em>19th IEEE International Conference on Software Architecture (ICSA 2022)</em>, New and Emerging Ideas Track, Honolulu, USA, 2022. <span class="rank rank-a" title="CORE conference ranking (ICORE2026)">CORE A</span></span>
           <div class="links"><a href="papers/2022/YRetAl_ICSA_NEI_2022.pdf">PDF</a><a href="papers/2022/YRetAl_ICSA_NEI_2022.bib">BibTeX</a></div>
         </div></li>
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c11" data-type="conference"><span class="tag" title="Conference">C11</span><div>
           <span class="title">Leveraging predictability for global optimization of IoT networks</span>
           <span class="authors"><u>D. Benchaira</u>, <strong>O. Tibermacine</strong>, W. Bechkit, A. Bachir</span>
           <span class="venue"><em>IEEE International Conference on Communications (ICC 2022)</em>, Seoul, Korea, pp. 3586–3591, 2022. <span class="rank rank-b" title="CORE conference ranking (CORE2018)">CORE B</span></span>
         </div></li>
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c10" data-type="conference"><span class="tag" title="Conference">C10</span><div>
           <span class="title">SAGA distributed transactions verification using Maude</span>
           <span class="authors"><u>M. Djerou</u>, <strong>O. Tibermacine</strong></span>
           <span class="venue"><em>International Symposium on iNnovative Informatics of Biskra (ISNIB 2022)</em>, Biskra, Algeria, IEEE, pp. 1–6, 2022.</span>
         </div></li>
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c9" data-type="conference"><span class="tag" title="Conference">C9</span><div>
           <span class="title">Hiding privacy data in visual surveillance video based on wavelet and flexible function</span>
           <span class="authors">A. Elhadad, <strong>O. Tibermacine</strong>, S. Hamad</span>
           <span class="venue"><em>2nd International Conference on Smart Systems and Emerging Technologies (SMARTTECH 2022)</em>, Riyadh, Saudi Arabia, IEEE, 2022.</span>
@@ -648,12 +856,12 @@ footer {
 
       <!-- 2020 -->
       <div class="year-group"><h3>2020</h3><ul class="pubs">
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c8" data-type="conference"><span class="tag" title="Conference">C8</span><div>
           <span class="title">Efficient distributed D2D ProSe-based service discovery and querying in disaster situations</span>
           <span class="authors"><u>S. Abdellatif</u>, <strong>O. Tibermacine</strong>, W. Bechkit, A. Bachir</span>
           <span class="venue"><em>International Conference on Advanced Information Networking and Applications (AINA 2020)</em>, Springer, pp. 910–921, 2020. <span class="rank rank-b" title="CORE conference ranking (ICORE2026)">CORE B</span></span>
         </div></li>
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c7" data-type="conference"><span class="tag" title="Conference">C7</span><div>
           <span class="title">Service oriented D2D efficient communication for post-disaster management</span>
           <span class="authors"><u>S. Abdellatif</u>, <strong>O. Tibermacine</strong>, W. Bechkit, A. Bachir</span>
           <span class="venue"><em>International Wireless Communications and Mobile Computing Conference (IWCMC 2020)</em>, Limassol, Cyprus, IEEE, pp. 970–975, 2020. <span class="rank rank-b" title="CORE conference ranking (ICORE2026)">CORE B</span></span>
@@ -662,13 +870,13 @@ footer {
 
       <!-- 2019 -->
       <div class="year-group"><h3>2019</h3><ul class="pubs">
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c6" data-type="conference"><span class="tag" title="Conference">C6</span><div>
           <span class="title">Reputation evaluation with malicious feedback prevention using a HITS-based model</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine, M. L. Kerdoudi</span>
           <span class="venue"><em>IEEE International Conference on Web Services (ICWS 2019)</em>, Milan, Italy, pp. 180–187, 2019. <span class="badge">Acceptance 20%</span> <span class="rank rank-a" title="CORE conference ranking (ICORE2026)">CORE A</span></span>
           <div class="links"><a href="papers/2019/OTetAl_ICWS_2019.pdf">PDF</a><a href="papers/2019/OTetAl_ICWS_2019.bib">BibTeX</a></div>
         </div></li>
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c5" data-type="conference"><span class="tag" title="Conference">C5</span><div>
           <span class="title">Sentiment analysis of Arabic Algerian dialect using a supervised method</span>
           <span class="authors">A. Abdelli, F. Guerrouf, <strong>O. Tibermacine</strong>, B. Abdelli</span>
           <span class="venue"><em>International Conference on Intelligent Systems and Advanced Computing Sciences (ISACS 2019)</em>, 2019.</span>
@@ -677,13 +885,13 @@ footer {
 
       <!-- 2018 -->
       <div class="year-group"><h3>2018</h3><ul class="pubs">
-        <li class="pub" data-type="journal"><span class="tag">J</span><div>
+        <li class="pub" id="j4" data-type="journal"><span class="tag" title="Journal">J4</span><div>
           <span class="title">Estimating the reputation of newcomer web services using a regression-based method</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine, F. Cherif</span>
           <span class="venue"><em>Journal of Systems and Software</em> (Elsevier), vol. 145, pp. 112–124, 2018. <span class="rank rank-a" title="CORE journal ranking (CORE2020)">CORE A</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
           <div class="links"><a href="papers/2018/OTetAl_JSS_2018.pdf">PDF</a><a href="papers/2018/OTetAl_JSS_2018.bib">BibTeX</a><a href="https://doi.org/10.1016/j.jss.2018.08.026">DOI</a></div>
         </div></li>
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c4" data-type="conference"><span class="tag" title="Conference">C4</span><div>
           <span class="title">Service discovery in the Internet of Things: A survey</span>
           <span class="authors"><u>S. Abdellatif</u>, <strong>O. Tibermacine</strong>, A. Bachir</span>
           <span class="venue"><em>International Symposium on Modelling and Implementation of Complex Systems (MISC 2018)</em>, Springer, pp. 60–74, 2018.</span>
@@ -692,18 +900,18 @@ footer {
 
       <!-- 2015 -->
       <div class="year-group"><h3>2015</h3><ul class="pubs">
-        <li class="pub" data-type="journal"><span class="tag">J</span><div>
+        <li class="pub" id="j3" data-type="journal"><span class="tag" title="Journal">J3</span><div>
           <span class="title">A process to identify relevant substitutes for healing failed WS-* orchestrations</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine, F. Cherif</span>
           <span class="venue"><em>Journal of Systems and Software</em> (Elsevier), vol. 104, pp. 1–16, 2015. <span class="rank rank-a" title="CORE journal ranking (CORE2020)">CORE A</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
           <div class="links"><a href="https://doi.org/10.1016/j.jss.2015.02.028">DOI</a></div>
         </div></li>
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c3" data-type="conference"><span class="tag" title="Conference">C3</span><div>
           <span class="title">Regression-based bootstrapping of web service reputation measurement</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine, F. Cherif</span>
           <span class="venue"><em>IEEE International Conference on Web Services (ICWS 2015)</em>, Application Track, New York, USA, pp. 377–384, 2015. <span class="rank rank-a" title="CORE conference ranking (ICORE2026)">CORE A</span></span>
         </div></li>
-        <li class="pub" data-type="other"><span class="tag">T</span><div>
+        <li class="pub" id="t2" data-type="other"><span class="tag" title="Thesis">T2</span><div>
           <span class="title">Orchestration de Web Services fiables (Reliable web service orchestrations)</span>
           <span class="authors"><strong>O. Tibermacine</strong></span>
           <span class="venue">PhD thesis, University of Biskra, Algeria, 2015.</span>
@@ -712,7 +920,7 @@ footer {
 
       <!-- 2014 -->
       <div class="year-group"><h3>2014</h3><ul class="pubs">
-        <li class="pub" data-type="journal"><span class="tag">J</span><div>
+        <li class="pub" id="j2" data-type="journal"><span class="tag" title="Journal">J2</span><div>
           <span class="title">A practical approach to the measurement of similarity between WSDL-based web services</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine, F. Cherif</span>
           <span class="venue"><em>Revue des Nouvelles Technologies de l'Information</em>, RNTI-L-7, pp. 3–18. Selected papers from CAL.</span>
@@ -722,13 +930,13 @@ footer {
 
       <!-- 2013 -->
       <div class="year-group"><h3>2013</h3><ul class="pubs">
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c2" data-type="conference"><span class="tag" title="Conference">C2</span><div>
           <span class="title">WSSim: A tool for the measurement of web service interface similarity</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine, F. Cherif</span>
           <span class="venue"><em>7e Conférence francophone sur les Architectures Logicielles (CAL 2013)</em>, Toulouse, France, May 2013.</span>
           <div class="links"><a href="papers/2013/OTetAl_CAL_2013.pdf">PDF</a><a href="papers/2013/OTetAl_CAL_2013.bib">BibTeX</a></div>
         </div></li>
-        <li class="pub" data-type="journal"><span class="tag">J</span><div>
+        <li class="pub" id="j1" data-type="journal"><span class="tag" title="Journal">J1</span><div>
           <span class="title">DBpedia based factoid question answering system</span>
           <span class="authors"><u>A. Tahri</u>, <strong>O. Tibermacine</strong></span>
           <span class="venue"><em>International Journal of Web &amp; Semantic Technology (IJWesT)</em>, vol. 4, no. 3, 2013.</span>
@@ -737,17 +945,17 @@ footer {
 
       <!-- 2012 and before -->
       <div class="year-group"><h3>2012 and earlier</h3><ul class="pubs">
-        <li class="pub" data-type="other"><span class="tag">B</span><div>
+        <li class="pub" id="b1" data-type="other"><span class="tag" title="Book chapter">B1</span><div>
           <span class="title">Formal verification of a subset of UML diagrams: An approach using Maude</span>
           <span class="authors">A. Chaoui, <strong>O. Tibermacine</strong>, A. R. Zerek</span>
           <span class="venue">Book chapter in <em>Computer Engineering: Concepts, Methodologies, Tools and Applications</em>, IGI Global, pp. 948–958, 2012.</span>
         </div></li>
-        <li class="pub" data-type="other"><span class="tag">T</span><div>
+        <li class="pub" id="t1" data-type="other"><span class="tag" title="Thesis">T1</span><div>
           <span class="title">UML et model checking (UML and model checking)</span>
           <span class="authors"><strong>O. Tibermacine</strong></span>
           <span class="venue">MSc thesis, University of Batna, Algeria, 2009.</span>
         </div></li>
-        <li class="pub" data-type="conference"><span class="tag">C</span><div>
+        <li class="pub" id="c1" data-type="conference"><span class="tag" title="Conference">C1</span><div>
           <span class="title">Model checking UML state machine and collaboration diagrams using Maude</span>
           <span class="authors">A. Chaoui, <strong>O. Tibermacine</strong>, A. Rezek</span>
           <span class="venue"><em>International Arab Conference on e-Technology (IACeT 2008)</em>, 2008.</span>
@@ -850,22 +1058,43 @@ footer {
 
     <footer>
       <p>Okba Tibermacine, National School of Artificial Intelligence (ENSIA), Algiers, Algeria. Member of the ACM. Last updated December 2026.</p>
+      <p><a href="#main">Back to top</a></p>
     </footer>
   </main>
 </div>
 
 <script>
 (function () {
-  // Publication filter + search
-  var buttons = document.querySelectorAll('.filter button');
+  // ---------- Publication filter + search ----------
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter button'));
   var search = document.getElementById('pub-search');
   var pubs = Array.prototype.slice.call(document.querySelectorAll('.pub'));
   var groups = document.querySelectorAll('.year-group');
   var count = document.getElementById('pub-count');
+  var empty = document.getElementById('pub-empty');
+  var emptyQ = document.getElementById('pub-empty-q');
   var active = 'all';
 
+  // Per-type totals shown on the filter buttons
+  buttons.forEach(function (b) {
+    var f = b.dataset.filter;
+    var n = pubs.filter(function (p) { return f === 'all' || p.dataset.type === f; }).length;
+    var badge = b.querySelector('.n');
+    if (badge) badge.textContent = n;
+  });
+
+  // Give each link a label that names the paper, e.g. "PDF: Neuro-symbolic requirements elicitation…"
+  pubs.forEach(function (p) {
+    var t = p.querySelector('.title');
+    if (!t) return;
+    p.querySelectorAll('.links a').forEach(function (a) {
+      a.setAttribute('aria-label', a.textContent + ': ' + t.textContent);
+    });
+  });
+
   function apply() {
-    var q = (search.value || '').trim().toLowerCase();
+    var raw = (search.value || '').trim();
+    var q = raw.toLowerCase();
     var shown = 0;
     pubs.forEach(function (p) {
       var okType = active === 'all' || p.dataset.type === active;
@@ -874,21 +1103,72 @@ footer {
       if (!p.hidden) shown++;
     });
     groups.forEach(function (g) { g.hidden = !g.querySelector('.pub:not([hidden])'); });
-    count.textContent = shown + (shown === 1 ? ' item' : ' items');
+    count.textContent = shown === pubs.length
+      ? pubs.length + ' publications'
+      : shown + ' of ' + pubs.length + ' publications';
+    empty.hidden = shown !== 0;
+    if (shown === 0) emptyQ.textContent = raw ? '“' + raw + '”' : 'this filter';
+  }
+
+  function setFilter(f) {
+    active = f;
+    buttons.forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.filter === f)); });
+    apply();
   }
 
   buttons.forEach(function (b) {
-    b.addEventListener('click', function () {
-      active = b.dataset.filter;
-      buttons.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      apply();
-    });
+    b.addEventListener('click', function () { setFilter(b.dataset.filter); });
   });
   search.addEventListener('input', apply);
+  document.getElementById('pub-reset').addEventListener('click', function () {
+    search.value = '';
+    setFilter('all');
+    search.focus();
+  });
   apply();
 
-  // Highlight current section in the side nav
-  var links = document.querySelectorAll('.identity nav a');
+  // ---------- Mobile navigation toggle ----------
+  var identity = document.getElementById('identity');
+  var menuBtn = document.querySelector('.menu-btn');
+  function closeMenu() { identity.classList.remove('nav-open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+  menuBtn.addEventListener('click', function () {
+    var open = identity.classList.toggle('nav-open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.querySelectorAll('#site-nav a').forEach(function (a) { a.addEventListener('click', closeMenu); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && identity.classList.contains('nav-open')) { closeMenu(); menuBtn.focus(); }
+  });
+
+  // ---------- Copy email ----------
+  var copyBtn = document.querySelector('[data-copy]');
+  if (copyBtn && navigator.clipboard) {
+    copyBtn.addEventListener('click', function () {
+      navigator.clipboard.writeText(copyBtn.dataset.copy).then(function () {
+        copyBtn.classList.add('copied');
+        copyBtn.setAttribute('aria-label', 'Email address copied');
+        setTimeout(function () { copyBtn.classList.remove('copied'); copyBtn.setAttribute('aria-label', 'Copy email address'); }, 1600);
+      });
+    });
+  } else if (copyBtn) {
+    copyBtn.hidden = true;
+  }
+
+  // ---------- Timeline <-> notes: highlight the matching pair ----------
+  var pairs = document.querySelectorAll('[data-era]');
+  function mark(n, on) {
+    pairs.forEach(function (el) { if (el.dataset.era === n) el.classList.toggle('is-active', on); });
+  }
+  pairs.forEach(function (el) {
+    var n = el.dataset.era;
+    el.addEventListener('mouseenter', function () { mark(n, true); });
+    el.addEventListener('mouseleave', function () { mark(n, false); });
+    el.addEventListener('focusin', function () { mark(n, true); });
+    el.addEventListener('focusout', function () { mark(n, false); });
+  });
+
+  // ---------- Highlight current section in the side nav ----------
+  var links = document.querySelectorAll('#site-nav a');
   if ('IntersectionObserver' in window) {
     var map = {};
     links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
