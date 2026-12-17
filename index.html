@@ -471,28 +471,9 @@ h3 { font-weight: 600; font-size: 1.0625rem; margin: 32px 0 12px; }
   text-decoration: none;
 }
 .links a:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-wash); }
-/* Labels: CORE ranks in an amber scale (A* strongest), Scopus quartiles in green, acceptance rate neutral */
-.rank, .badge {
-  display: inline-block;
-  font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.03em; line-height: 1.5;
-  padding: 1px 8px; margin-left: 4px;
-  border-radius: 999px; border: 1px solid transparent;
-  white-space: nowrap; vertical-align: 1px;
-  font-variant-numeric: tabular-nums;
-}
-.rank-astar { color: #fff;    background: #946010; border-color: #946010; }
-.rank-a     { color: #7c4a03; background: #fdf1d8; border-color: #f2c96d; }
-.rank-b     { color: #6b5a3e; background: #faf6ee; border-color: #e6dcc8; }
-.q1         { color: #146c43; background: #e3f5ea; border-color: #93d3ae; }
-.q2         { color: #3f6b52; background: #eef6f1; border-color: #c4e0cf; }
-.badge      { color: var(--ink-soft); background: var(--alt-wash); border-color: var(--rule); font-weight: 500; }
-@media (prefers-color-scheme: dark) {
-  .rank-astar { color: #1a1205; background: #e0a93b; border-color: #e0a93b; }
-  .rank-a     { color: #f2c96d; background: #2b2110; border-color: #6b5220; }
-  .rank-b     { color: #cbbd9f; background: #231f18; border-color: #4a4232; }
-  .q1         { color: #7fd6a4; background: #12291d; border-color: #2c6446; }
-  .q2         { color: #a9d4bb; background: #16241c; border-color: #35503f; }
-}
+/* Venue indicators: secondary, plain grey text, source and edition stated */
+.pub .metrics { display: flex; flex-wrap: wrap; gap: 0 6px; margin-top: 2px; font-size: 0.8125rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.pub .metrics span + span::before { content: "·"; margin-right: 6px; }
 .pub[hidden], .year-group[hidden], .empty[hidden] { display: none; }
 .note { font-size: 0.875rem; color: var(--ink-soft); max-width: var(--measure); margin-top: 24px; }
 
@@ -737,7 +718,8 @@ footer p { margin: 0; }
         <li class="pub" id="j11" data-type="journal"><span class="tag" title="Journal">J11</span><div>
           <span class="title">Toward effective LLM-based automated program repair: A taxonomy of prompting strategies and key trends, insights, and challenges</span>
           <span class="authors"><u>O. Messarhi</u>, M. L. Kerdoudi, <strong>O. Tibermacine</strong></span>
-          <span class="venue"><em>Journal of Systems and Software</em> (Elsevier), vol. 243, art. 113101, 2027. Available online 2026. <span class="rank rank-a" title="CORE journal ranking (CORE2020)">CORE A</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
+          <span class="venue"><em>Journal of Systems and Software</em> (Elsevier), vol. 243, art. 113101, 2027. Available online 2026.</span>
+          <span class="metrics"><span>Q1 (SJR)</span></span>
           <div class="links"><a href="papers/2026/Omar_JSS_paper.pdf">PDF</a><a href="papers/2026/Omar_JSS_paper.bib">BibTeX</a><a href="https://doi.org/10.1016/j.jss.2026.113101">DOI</a><a href="https://github.com/messarhi/prompt4APRtax">Code</a></div>
         </div></li>
       </ul></div>
@@ -747,7 +729,8 @@ footer p { margin: 0; }
         <li class="pub" id="j10" data-type="journal"><span class="tag" title="Journal">J10</span><div>
           <span class="title">A survey of catastrophic overfitting in fast adversarial training</span>
           <span class="authors"><u>D. Benchaira</u>, <strong>O. Tibermacine</strong>, F. Cherif</span>
-          <span class="venue"><em>ACM Computing Surveys</em> (ACM), 2026. Just accepted. <span class="rank rank-astar" title="CORE journal ranking (CORE2020)">CORE A*</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
+          <span class="venue"><em>ACM Computing Surveys</em> (ACM), 2026. Just accepted.</span>
+          <span class="metrics"><span>Q1 (SJR)</span></span>
           <div class="links"><a href="papers/2026/DBetAl_CSUR_2026.bib">BibTeX</a><a href="https://doi.org/10.1145/3874189">DOI</a><a href="https://dl.acm.org/doi/10.1145/3874189">ACM DL</a></div>
         </div></li>
         <li class="pub" id="c17" data-type="conference"><span class="tag" title="Conference">C17</span><div>
@@ -759,19 +742,22 @@ footer p { margin: 0; }
         <li class="pub" id="c16" data-type="conference"><span class="tag" title="Conference">C16</span><div>
           <span class="title">Neuro-symbolic requirements elicitation: Utilizing formal verification counterexamples as contextual prompts</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine</span>
-          <span class="venue"><em>41st IEEE/ACM International Conference on Automated Software Engineering (ASE 2026)</em>, Munich, Germany, October 2026. <span class="badge">Acceptance 11%</span> <span class="rank rank-astar" title="CORE conference ranking (ICORE2026)">CORE A*</span></span>
+          <span class="venue"><em>41st IEEE/ACM International Conference on Automated Software Engineering (ASE 2026)</em>, Munich, Germany, October 2026.</span>
+          <span class="metrics"><span>ICORE 2026: A*</span><span>Acceptance rate: 11%</span></span>
           <div class="links"><a href="papers/2026/OT_CT_ASE_2026.pdf">PDF</a><a href="papers/2026/OT_CT_ASE_2026.bib">BibTeX</a><a href="papers/2026/OT_CT_ASE_2026_Slides.pdf">Slides</a></div>
         </div></li>
         <li class="pub" id="c15" data-type="conference"><span class="tag" title="Conference">C15</span><div>
           <span class="title">QoS-aware brokering for LLM-as-a-Service: SLA-constrained routing with drift detection</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine</span>
-          <span class="venue"><em>IEEE International Conference on Web Services (ICWS 2026)</em>, Sydney, Australia, July 2026. IEEE CS. <span class="badge">Acceptance 19%</span> <span class="rank rank-a" title="CORE conference ranking (ICORE2026)">CORE A</span></span>
+          <span class="venue"><em>IEEE International Conference on Web Services (ICWS 2026)</em>, Sydney, Australia, July 2026. IEEE CS.</span>
+          <span class="metrics"><span>ICORE 2026: A</span><span>Acceptance rate: 19%</span></span>
           <div class="links"><a href="papers/2026/OT_CT_ICWS_2026.pdf">PDF</a><a href="papers/2026/OT_CT_ICWS_2026.bib">BibTeX</a><a href="papers/2026/OT_CT_ICWS_2026_Slides.pdf">Slides</a></div>
         </div></li>
         <li class="pub" id="j9" data-type="journal"><span class="tag" title="Journal">J9</span><div>
           <span class="title">A data-centric method for microservice identification: From data models analysis to source code assignment</span>
           <span class="authors"><u>Y. Romani</u>, <strong>O. Tibermacine</strong>, C. Tibermacine</span>
-          <span class="venue"><em>Information and Software Technology</em> (Elsevier), vol. 195, art. 108141, 2026. <span class="rank rank-a" title="CORE journal ranking (CORE2020)">CORE A</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
+          <span class="venue"><em>Information and Software Technology</em> (Elsevier), vol. 195, art. 108141, 2026.</span>
+          <span class="metrics"><span>Q1 (SJR)</span></span>
           <div class="links"><a href="papers/2026/YRetAl_IST_2026.pdf">PDF</a><a href="papers/2026/YRetAl_IST_2026.bib">BibTeX</a><a href="https://doi.org/10.1016/j.infsof.2026.108141">DOI</a></div>
         </div></li>
       </ul></div>
@@ -781,7 +767,8 @@ footer p { margin: 0; }
         <li class="pub" id="j8" data-type="journal"><span class="tag" title="Journal">J8</span><div>
           <span class="title">Evaluation of FGSM variants with GradSwitch-MI-FGSM: A gradient-level channel switching approach</span>
           <span class="authors"><u>D. Benchaira</u>, <strong>O. Tibermacine</strong>, F. Cherif</span>
-          <span class="venue"><em>IEEE Access</em>, vol. 13, pp. 214562–214579, 2025. <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
+          <span class="venue"><em>IEEE Access</em>, vol. 13, pp. 214562–214579, 2025.</span>
+          <span class="metrics"><span>Q1 (SJR)</span></span>
           <div class="links"><a href="https://doi.org/10.1109/ACCESS.2025.3645909">DOI</a></div>
         </div></li>
         <li class="pub" id="c14" data-type="conference"><span class="tag" title="Conference">C14</span><div>
@@ -801,7 +788,8 @@ footer p { margin: 0; }
         <li class="pub" id="j7" data-type="journal"><span class="tag" title="Journal">J7</span><div>
           <span class="title">High-capacity data hiding for medical images based on the mask-RCNN model</span>
           <span class="authors"><u>H. Saidi</u>, <strong>O. Tibermacine</strong>, A. Elhadad</span>
-          <span class="venue"><em>Scientific Reports</em> (Nature Portfolio), vol. 14, no. 1, art. 7166, 2024. <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
+          <span class="venue"><em>Scientific Reports</em> (Nature Portfolio), vol. 14, no. 1, art. 7166, 2024.</span>
+          <span class="metrics"><span>Q1 (SJR)</span></span>
           <div class="links"><a href="https://doi.org/10.1038/s41598-024-55639-9">DOI</a></div>
         </div></li>
       </ul></div>
@@ -811,13 +799,15 @@ footer p { margin: 0; }
         <li class="pub" id="j6" data-type="journal"><span class="tag" title="Journal">J6</span><div>
           <span class="title">Heterogeneous IoT/LTE ProSe virtual infrastructure for disaster situations</span>
           <span class="authors"><u>S. Abdellatif</u>, <strong>O. Tibermacine</strong>, W. Bechkit, A. Bachir</span>
-          <span class="venue"><em>Journal of Network and Computer Applications</em> (Elsevier), vol. 213, art. 103602, 2023. <span class="rank rank-a" title="CORE journal ranking (CORE2020)">CORE A</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
+          <span class="venue"><em>Journal of Network and Computer Applications</em> (Elsevier), vol. 213, art. 103602, 2023.</span>
+          <span class="metrics"><span>Q1 (SJR)</span></span>
           <div class="links"><a href="https://doi.org/10.1016/j.jnca.2023.103602">DOI</a></div>
         </div></li>
         <li class="pub" id="j5" data-type="journal"><span class="tag" title="Journal">J5</span><div>
           <span class="title">A reputation assessment model for trustful service recommendation</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine, F. Cherif</span>
-          <span class="venue"><em>Computer Standards &amp; Interfaces</em> (Elsevier), vol. 84, art. 103701, 2023. <span class="rank rank-b" title="CORE journal ranking (CORE2020)">CORE B</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
+          <span class="venue"><em>Computer Standards &amp; Interfaces</em> (Elsevier), vol. 84, art. 103701, 2023.</span>
+          <span class="metrics"><span>Q1 (SJR)</span></span>
           <div class="links"><a href="papers/2023/OTetAl_CSI_2023.pdf">PDF</a><a href="papers/2023/OTetAl_CSI_2023.bib">BibTeX</a><a href="https://doi.org/10.1016/j.csi.2022.103701">DOI</a></div>
         </div></li>
         <li class="pub" id="w1" data-type="other"><span class="tag" title="Workshop">W1</span><div>
@@ -832,13 +822,15 @@ footer p { margin: 0; }
         <li class="pub" id="c12" data-type="conference"><span class="tag" title="Conference">C12</span><div>
           <span class="title">Towards migrating legacy software systems to microservice-based architectures: A data-centric process for microservice identification</span>
           <span class="authors"><u>Y. Romani</u>, <strong>O. Tibermacine</strong>, C. Tibermacine</span>
-          <span class="venue"><em>19th IEEE International Conference on Software Architecture (ICSA 2022)</em>, New and Emerging Ideas Track, Honolulu, USA, 2022. <span class="rank rank-a" title="CORE conference ranking (ICORE2026)">CORE A</span></span>
+          <span class="venue"><em>19th IEEE International Conference on Software Architecture (ICSA 2022)</em>, New and Emerging Ideas Track, Honolulu, USA, 2022.</span>
+          <span class="metrics"><span>ICORE 2026: A</span></span>
           <div class="links"><a href="papers/2022/YRetAl_ICSA_NEI_2022.pdf">PDF</a><a href="papers/2022/YRetAl_ICSA_NEI_2022.bib">BibTeX</a></div>
         </div></li>
         <li class="pub" id="c11" data-type="conference"><span class="tag" title="Conference">C11</span><div>
           <span class="title">Leveraging predictability for global optimization of IoT networks</span>
           <span class="authors"><u>D. Benchaira</u>, <strong>O. Tibermacine</strong>, W. Bechkit, A. Bachir</span>
-          <span class="venue"><em>IEEE International Conference on Communications (ICC 2022)</em>, Seoul, Korea, pp. 3586–3591, 2022. <span class="rank rank-b" title="CORE conference ranking (CORE2018)">CORE B</span></span>
+          <span class="venue"><em>IEEE International Conference on Communications (ICC 2022)</em>, Seoul, Korea, pp. 3586–3591, 2022.</span>
+          <span class="metrics"><span>CORE 2018: B</span></span>
         </div></li>
         <li class="pub" id="c10" data-type="conference"><span class="tag" title="Conference">C10</span><div>
           <span class="title">SAGA distributed transactions verification using Maude</span>
@@ -857,12 +849,14 @@ footer p { margin: 0; }
         <li class="pub" id="c8" data-type="conference"><span class="tag" title="Conference">C8</span><div>
           <span class="title">Efficient distributed D2D ProSe-based service discovery and querying in disaster situations</span>
           <span class="authors"><u>S. Abdellatif</u>, <strong>O. Tibermacine</strong>, W. Bechkit, A. Bachir</span>
-          <span class="venue"><em>International Conference on Advanced Information Networking and Applications (AINA 2020)</em>, Springer, pp. 910–921, 2020. <span class="rank rank-b" title="CORE conference ranking (ICORE2026)">CORE B</span></span>
+          <span class="venue"><em>International Conference on Advanced Information Networking and Applications (AINA 2020)</em>, Springer, pp. 910–921, 2020.</span>
+          <span class="metrics"><span>ICORE 2026: B</span></span>
         </div></li>
         <li class="pub" id="c7" data-type="conference"><span class="tag" title="Conference">C7</span><div>
           <span class="title">Service oriented D2D efficient communication for post-disaster management</span>
           <span class="authors"><u>S. Abdellatif</u>, <strong>O. Tibermacine</strong>, W. Bechkit, A. Bachir</span>
-          <span class="venue"><em>International Wireless Communications and Mobile Computing Conference (IWCMC 2020)</em>, Limassol, Cyprus, IEEE, pp. 970–975, 2020. <span class="rank rank-b" title="CORE conference ranking (ICORE2026)">CORE B</span></span>
+          <span class="venue"><em>International Wireless Communications and Mobile Computing Conference (IWCMC 2020)</em>, Limassol, Cyprus, IEEE, pp. 970–975, 2020.</span>
+          <span class="metrics"><span>ICORE 2026: B</span></span>
         </div></li>
       </ul></div>
 
@@ -871,7 +865,8 @@ footer p { margin: 0; }
         <li class="pub" id="c6" data-type="conference"><span class="tag" title="Conference">C6</span><div>
           <span class="title">Reputation evaluation with malicious feedback prevention using a HITS-based model</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine, M. L. Kerdoudi</span>
-          <span class="venue"><em>IEEE International Conference on Web Services (ICWS 2019)</em>, Milan, Italy, pp. 180–187, 2019. <span class="badge">Acceptance 20%</span> <span class="rank rank-a" title="CORE conference ranking (ICORE2026)">CORE A</span></span>
+          <span class="venue"><em>IEEE International Conference on Web Services (ICWS 2019)</em>, Milan, Italy, pp. 180–187, 2019.</span>
+          <span class="metrics"><span>ICORE 2026: A</span><span>Acceptance rate: 20%</span></span>
           <div class="links"><a href="papers/2019/OTetAl_ICWS_2019.pdf">PDF</a><a href="papers/2019/OTetAl_ICWS_2019.bib">BibTeX</a></div>
         </div></li>
         <li class="pub" id="c5" data-type="conference"><span class="tag" title="Conference">C5</span><div>
@@ -886,7 +881,8 @@ footer p { margin: 0; }
         <li class="pub" id="j4" data-type="journal"><span class="tag" title="Journal">J4</span><div>
           <span class="title">Estimating the reputation of newcomer web services using a regression-based method</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine, F. Cherif</span>
-          <span class="venue"><em>Journal of Systems and Software</em> (Elsevier), vol. 145, pp. 112–124, 2018. <span class="rank rank-a" title="CORE journal ranking (CORE2020)">CORE A</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
+          <span class="venue"><em>Journal of Systems and Software</em> (Elsevier), vol. 145, pp. 112–124, 2018.</span>
+          <span class="metrics"><span>Q1 (SJR)</span></span>
           <div class="links"><a href="papers/2018/OTetAl_JSS_2018.pdf">PDF</a><a href="papers/2018/OTetAl_JSS_2018.bib">BibTeX</a><a href="https://doi.org/10.1016/j.jss.2018.08.026">DOI</a></div>
         </div></li>
         <li class="pub" id="c4" data-type="conference"><span class="tag" title="Conference">C4</span><div>
@@ -901,13 +897,15 @@ footer p { margin: 0; }
         <li class="pub" id="j3" data-type="journal"><span class="tag" title="Journal">J3</span><div>
           <span class="title">A process to identify relevant substitutes for healing failed WS-* orchestrations</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine, F. Cherif</span>
-          <span class="venue"><em>Journal of Systems and Software</em> (Elsevier), vol. 104, pp. 1–16, 2015. <span class="rank rank-a" title="CORE journal ranking (CORE2020)">CORE A</span> <span class="rank q1" title="Scopus quartile, best subject category (SCImago SJR)">Q1</span></span>
+          <span class="venue"><em>Journal of Systems and Software</em> (Elsevier), vol. 104, pp. 1–16, 2015.</span>
+          <span class="metrics"><span>Q1 (SJR)</span></span>
           <div class="links"><a href="https://doi.org/10.1016/j.jss.2015.02.028">DOI</a></div>
         </div></li>
         <li class="pub" id="c3" data-type="conference"><span class="tag" title="Conference">C3</span><div>
           <span class="title">Regression-based bootstrapping of web service reputation measurement</span>
           <span class="authors"><strong>O. Tibermacine</strong>, C. Tibermacine, F. Cherif</span>
-          <span class="venue"><em>IEEE International Conference on Web Services (ICWS 2015)</em>, Application Track, New York, USA, pp. 377–384, 2015. <span class="rank rank-a" title="CORE conference ranking (ICORE2026)">CORE A</span></span>
+          <span class="venue"><em>IEEE International Conference on Web Services (ICWS 2015)</em>, Application Track, New York, USA, pp. 377–384, 2015.</span>
+          <span class="metrics"><span>ICORE 2026: A</span></span>
         </div></li>
         <li class="pub" id="t2" data-type="other"><span class="tag" title="Thesis">T2</span><div>
           <span class="title">Orchestration de Web Services fiables (Reliable web service orchestrations)</span>
@@ -960,7 +958,7 @@ footer p { margin: 0; }
         </div></li>
       </ul></div>
 
-      <p class="note">PDFs linked here are preliminary versions. Final versions are available from the publishers holding the copyright. Key: J journal, C conference, W workshop, B book chapter, T thesis.</p>
+      <p class="note">PDFs linked here are preliminary versions. Final versions are available from the publishers holding the copyright. Key: J journal, C conference, W workshop, B book chapter, T thesis. Conference ranks are from the CORE / ICORE conference portal (edition shown); journal quartiles are SCImago (SJR), best subject category.</p>
     </section>
 
     <!-- ===================== Supervision ===================== -->
